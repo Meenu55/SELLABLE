@@ -64,9 +64,9 @@ jobs:
           # other jobs keep running the plain suite. No failing threshold
           # yet — report first, then agree on a floor from this baseline.
           if [ "${{ matrix.os }}" = "ubuntu-latest" ] && [ "${{ matrix.python-version }}" = "3.13" ]; then
-            python -m pytest -q --tb=short -rf --cov=apps/api/gateway --cov=mcp_server --cov-report=term-missing --cov-report=xml:coverage.xml > pytest-out.txt 2>&1
+            python -m pytest -q --tb=short -rf --durations=25 --cov=apps/api/gateway --cov=mcp_server --cov-report=term-missing --cov-report=xml:coverage.xml > pytest-out.txt 2>&1
           else
-            python -m pytest -q --tb=short -rf > pytest-out.txt 2>&1
+            python -m pytest -q --tb=short -rf --durations=25 > pytest-out.txt 2>&1
           fi
           status=$?
           cat pytest-out.txt

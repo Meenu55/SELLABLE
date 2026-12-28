@@ -55,6 +55,23 @@ jobs:
       - name: Run Doctor Preflight Audit
         run: python scripts/doctor.py
 
+      - name: Diagnose HTTP startup for issue 407
+        continue-on-error: true
+        if: github.event_name == 'workflow_dispatch' && runner.os != 'Windows'
+        shell: bash
+        timeout-minutes: 6
+        run: |
+          python -u scripts/diagnose_http_startup.py 2>&1 | tee http-startup.txt
+
+      - name: Upload HTTP startup timings
+        continue-on-error: true
+        if: always() && hashFiles('http-startup.txt') != '' && github.event_name == 'workflow_dispatch' && runner.os != 'Windows'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: http-startup-${{ matrix.os }}-py${{ matrix.python-version }}
+          path: http-startup.txt
+          retention-days: 7
+
       - name: Run Pytest Test Suite
         shell: bash
         run: |
